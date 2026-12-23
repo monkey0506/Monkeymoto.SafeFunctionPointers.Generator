@@ -85,7 +85,7 @@ will assume the definition of `UnmanagedCdeclActionPtr<T>` shown above.
 	* `bool operator ==(UnmanagedCdeclActionPtr<T>, nint)`
 	* `bool operator ==(nint left, UnmanagedCdeclActionPtr<T>)`
 	* `bool Equals(UnmanagedCdeclActionPtr<T>)`
-	* `bool Equals(nint)
+	* `bool Equals(nint)`
 	* *Note:* Equality comparisons between function pointers may have unexpected results, as
 	  taking the address of a managed function with the address-of (&) operator may yield
 	  different addresses. Use these functions at your own discretion.
