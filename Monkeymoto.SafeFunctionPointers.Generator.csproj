@@ -11,6 +11,23 @@
     <PublishAot>false</PublishAot>
     <InvariantGlobalization>true</InvariantGlobalization>
     <IncludeBuildOutput>false</IncludeBuildOutput>
+    <SuppressDependenciesWhenPacking>true</SuppressDependenciesWhenPacking>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <Title>Monkeymoto.SafeFunctionPointers.Generator</Title>
+    <Company>Monkeymoto Productions, Inc.</Company>
+    <Authors>monkey0506</Authors>
+    <PackageProjectUrl>https://github.com/monkey0506/Monkeymoto.SafeFunctionPointers.Generator</PackageProjectUrl>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <RepositoryUrl>https://github.com/monkey0506/Monkeymoto.SafeFunctionPointers.Generator</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <Copyright>Copyright (C) 2026 Monkeymoto Productions, Inc.</Copyright>
+    <PackageTags>c#;csharp;.net;dotnet;native;unmanaged;function-pointers;pointers;managed;unsafe;interop;pinvoke;utility;source-generator;incremental-generator</PackageTags>
+    <GeneratePackageOnBuild>True</GeneratePackageOnBuild>
+    <PackageLicenseFile>LICENSE.md</PackageLicenseFile>
+    <PackageReleaseNotes>Initial public release.</PackageReleaseNotes>
+    <Description>C# incremental generator to provide safe function pointer wrappers around unsafe function pointers. Generates unmanaged function pointer wrappers which do not require the `/unsafe` compiler switch.</Description>
   </PropertyGroup>
 
   <ItemGroup>
@@ -28,6 +45,21 @@
   <ItemGroup>
     <EmbeddedResource Include="CallConvManaged.cs" />
     <EmbeddedResource Include="SafeFunctionPointerAttribute.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="CHANGES.md">
+      <Pack>True</Pack>
+      <PackagePath>\</PackagePath>
+    </None>
+    <None Update="LICENSE.md">
+      <Pack>True</Pack>
+      <PackagePath>\</PackagePath>
+    </None>
+    <None Update="README.md">
+      <Pack>True</Pack>
+      <PackagePath>\</PackagePath>
+    </None>
   </ItemGroup>
 
 </Project>
