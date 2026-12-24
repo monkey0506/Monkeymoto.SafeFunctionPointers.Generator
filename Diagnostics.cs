@@ -1,4 +1,5 @@
 ﻿using Microsoft.CodeAnalysis;
+using System;
 using System.Collections.Generic;
 
 namespace Monkeymoto.SafeFunctionPointers.Generator
@@ -75,6 +76,7 @@ namespace Monkeymoto.SafeFunctionPointers.Generator
             isEnabledByDefault: true
         );
 
+        [Obsolete("MMSFP1007 is obsolete. Use MMSFP1008 instead.", error: true)]
         public static readonly DiagnosticDescriptor MMSFP1007_UnknownCallConv = new
         (
             "MMSFP1007",
@@ -82,6 +84,18 @@ namespace Monkeymoto.SafeFunctionPointers.Generator
             "Unknown calling convention '{0}' will be discarded",
             "Usage",
             DiagnosticSeverity.Warning,
+            isEnabledByDefault: false
+        );
+
+        public static readonly DiagnosticDescriptor MMSFP1008_UnknownCallConvError = new
+        (
+            "MMSFP1008",
+            "MMSFP1008: Unknown calling convention is unsupported",
+            "Unknown calling convention '{0}' is unsupported. Only calling conventions from the " +
+            $"'System.Runtime.CompilerServices' namespace or '{SourceGenerator.CallConvManagedMetadataName}' are allowed," +
+            " and the type name must begin with 'CallConv'.",
+            "Usage",
+            DiagnosticSeverity.Error,
             isEnabledByDefault: true
         );
 
