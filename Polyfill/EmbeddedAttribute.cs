@@ -13,4 +13,4 @@ namespace Microsoft.CodeAnalysis
 
 #pragma warning restore IDE0130 // Namespace does not match folder structure
 
-#endif // !NET7_0_OR_GREATER
+#endif // !NET10_0_OR_GREATER
