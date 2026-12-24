@@ -78,7 +78,7 @@ namespace Monkeymoto.SafeFunctionPointers.Generator
         public static readonly DiagnosticDescriptor MMSFP1007_UnknownCallConv = new
         (
             "MMSFP1007",
-            "MMSFP1006: Unknown calling convention will be discarded",
+            "MMSFP1007: Unknown calling convention will be discarded",
             "Unknown calling convention '{0}' will be discarded",
             "Usage",
             DiagnosticSeverity.Warning,
