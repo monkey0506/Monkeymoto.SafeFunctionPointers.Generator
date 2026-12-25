@@ -15,7 +15,7 @@ namespace Monkeymoto.SafeFunctionPointers.Generator
         /// Returns the types used to represent the calling convention(s), as specified in <see
         /// cref="SafeFunctionPointerAttribute"/>.
         /// </summary>
-        public ImmutableArray<Type> CallConvs { get; private init; }
+        public ImmutableArray<string> CallConvs { get; private init; }
         /// <summary>
         /// Returns the function pointer type (<c><see langword="delegate"/>*</c>) including calling convention and type
         /// parameters.
@@ -76,16 +76,17 @@ namespace Monkeymoto.SafeFunctionPointers.Generator
         /// </summary>
         public string TypeParamsConstraints { get; private init; }
 
-        public TargetMetadata(INamedTypeSymbol typeSymbol, ImmutableArray<Type> callConvs, bool isAction) : base(typeSymbol)
+        public TargetMetadata(INamedTypeSymbol typeSymbol, ImmutableArray<INamedTypeSymbol> callConvs, bool isAction) :
+            base(typeSymbol)
         {
-            CallConvs = callConvs.IsDefault ? [] : callConvs;
+            CallConvs = [.. (callConvs.IsDefault ? [] : callConvs).Select(static x => x.Name)];
             IsAction = isAction;
             if (callConvs.IsDefaultOrEmpty)
             {
                 FunctionPointerCallingConvention = "unmanaged";
                 IsUnmanaged = true;
             }
-            else if (callConvs.Contains(typeof(CallConvManaged)))
+            else if (CallConvs.Contains(nameof(CallConvManaged)))
             {
                 FunctionPointerCallingConvention = "managed";
                 IsUnmanaged = false;

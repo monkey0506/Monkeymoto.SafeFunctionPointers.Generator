@@ -16,6 +16,8 @@ namespace Monkeymoto.SafeFunctionPointers.Generator
     internal sealed class SourceGenerator : IIncrementalGenerator
     {
         private const string AttributeSourceFilename = $"{nameof(SafeFunctionPointerAttribute)}.g.cs";
+        internal const string CallConvManagedMetadataName =
+            $"{nameof(Monkeymoto)}.{nameof(SafeFunctionPointers)}.{nameof(CallConvManaged)}";
         private const string CallConvManagedSourceFilename = $"{nameof(CallConvManaged)}.g.cs";
 
         private static readonly SymbolDisplayFormat TypeNameDisplayFormat = new
@@ -81,7 +83,7 @@ namespace Monkeymoto.SafeFunctionPointers.Generator
                         );
                     }
                     var attribute = context.Attributes[0];
-                    ImmutableArray<Type> callConvs = [];
+                    ImmutableArray<INamedTypeSymbol> callConvs = [];
                     bool isAction = false;
                     foreach (var arg in attribute.NamedArguments)
                     {
@@ -99,27 +101,48 @@ namespace Monkeymoto.SafeFunctionPointers.Generator
                     }
                     if (!callConvs.IsDefaultOrEmpty)
                     {
-                        if (callConvs.Contains(typeof(CallConvManaged)))
+                        if (callConvs.Where(static x => x.Name == nameof(CallConvManaged)).Any() &&
+                            (callConvs.Length != 1))
                         {
-                            if (callConvs.Length != 1)
-                            {
-                                diagnostics.Add
+                            diagnostics.Add
+                            (
+                                Diagnostic.Create
                                 (
-                                    Diagnostic.Create
-                                    (
-                                        Diagnostics.MMSFP1005_CallConvManagedMustBeSingleCallConv,
-                                        context.TargetNode.GetLocation()
-                                    )
-                                );
-                            }
+                                    Diagnostics.MMSFP1005_CallConvManagedMustBeSingleCallConv,
+                                    context.TargetNode.GetLocation()
+                                )
+                            );
                         }
                         else
                         {
-                            bool hasCdecl = callConvs.Contains(typeof(CallConvCdecl));
-                            bool hasFastcall = callConvs.Contains(typeof(CallConvFastcall));
-                            bool hasStdcall = callConvs.Contains(typeof(CallConvStdcall));
-                            bool hasSwift = callConvs.Contains(typeof(CallConvSwift));
-                            bool hasThiscall = callConvs.Contains(typeof(CallConvThiscall));
+                            bool hasCdecl = false;
+                            bool hasFastcall = false;
+                            bool hasStdcall = false;
+                            bool hasSwift = false;
+                            bool hasThiscall = false;
+                            foreach (var callConv in callConvs)
+                            {
+                                switch (callConv.Name)
+                                {
+                                    case nameof(CallConvCdecl):
+                                        hasCdecl = true;
+                                        break;
+                                    case nameof(CallConvFastcall):
+                                        hasFastcall = true;
+                                        break;
+                                    case nameof(CallConvStdcall):
+                                        hasStdcall = true;
+                                        break;
+                                    case nameof(CallConvSwift):
+                                        hasSwift = true;
+                                        break;
+                                    case nameof(CallConvThiscall):
+                                        hasThiscall = true;
+                                        break;
+                                    default:
+                                        break;
+                                }
+                            }
                             if ((hasCdecl ^ hasFastcall ^ hasStdcall ^ hasSwift ^ hasThiscall) != true)
                             {
                                 diagnostics.Add
@@ -223,7 +246,7 @@ namespace Monkeymoto.SafeFunctionPointers.Generator
             return true;
         }
 
-        private static ImmutableArray<Type> GetCallConvs
+        private static ImmutableArray<INamedTypeSymbol> GetCallConvs
         (
             ImmutableArray<TypedConstant> values,
             SyntaxNode targetNode,
@@ -234,29 +257,49 @@ namespace Monkeymoto.SafeFunctionPointers.Generator
             {
                 return [];
             }
-            var builder = ImmutableArray.CreateBuilder<Type>(values.Length);
+            var builder = ImmutableArray.CreateBuilder<INamedTypeSymbol>(values.Length);
             foreach (var value in values)
             {
-                if (value.Value is INamedTypeSymbol typeSymbol)
+                if (value.Value is not INamedTypeSymbol typeSymbol)
                 {
-                    var name = typeSymbol.ToDisplayString(TypeNameDisplayFormat);
-                    var type = Type.GetType(name);
-                    if (type is not null)
-                    {
-                        builder.Add(type);
-                    }
-                    else
+                    continue;
+                }
+                bool isCoreCallConv =
+                    typeSymbol.ContainingAssembly?.Name is "System.Private.CoreLib" or "netstandard" or "System.Runtime";
+                if (!isCoreCallConv)
+                {
+                    if (typeSymbol.Name != CallConvManagedMetadataName)
                     {
                         diagnostics.Add
                         (
                             Diagnostic.Create
                             (
-                                Diagnostics.MMSFP1007_UnknownCallConv,
+                                Diagnostics.MMSFP1008_UnknownCallConvError,
                                 targetNode.GetLocation(),
-                                [name]
+                                [typeSymbol.ToDisplayString(TypeNameDisplayFormat)]
                             )
                         );
                     }
+                    else
+                    {
+                        builder.Add(typeSymbol);
+                    }
+                }
+                else if (!typeSymbol.Name.StartsWith("CallConv"))
+                {
+                    diagnostics.Add
+                    (
+                        Diagnostic.Create
+                        (
+                            Diagnostics.MMSFP1008_UnknownCallConvError,
+                            targetNode.GetLocation(),
+                            [typeSymbol.ToDisplayString(TypeNameDisplayFormat)]
+                        )
+                    );
+                }
+                else
+                {
+                    builder.Add(typeSymbol);
                 }
             }
             return builder.ToImmutable();
@@ -409,7 +452,7 @@ namespace Monkeymoto.SafeFunctionPointers.Generator
                         {
                             _ = sb
                                 .Append(" || ")
-                                .Append($"!attribute.CallConvs!.Contains(typeof({callConv.Name}))");
+                                .Append($"!attribute.CallConvs!.Contains(typeof({callConv}))");
                         }
                         _ = sb
                             .AppendLine(")")
